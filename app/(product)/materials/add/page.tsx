@@ -6,6 +6,7 @@ import { BackLink, Button, Field, Notice, SelectInput, TextArea, TextInput } fro
 import { authErrorMessage, questionsApi, uploadApi } from "@/lib/api";
 import { fileToBase64 } from "@/lib/format";
 import { isAllowedDocumentUpload, UNSUPPORTED_DOCUMENT_MESSAGE } from "@/lib/mime";
+import { fileExceedsUploadLimit, fileTooLargeMessage, useUploadLimits } from "@/lib/uploadLimit";
 import {
   QUESTION_DOMAINS,
   QUESTION_TYPES,
@@ -40,6 +41,7 @@ function AddForm() {
   const [answer, setAnswer] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const uploadLimits = useUploadLimits();
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
@@ -78,6 +80,10 @@ function AddForm() {
     }
     if (!isAllowedDocumentUpload(file.name, file.type)) {
       setError(UNSUPPORTED_DOCUMENT_MESSAGE);
+      return;
+    }
+    if (fileExceedsUploadLimit(file.size, uploadLimits.maxFileBytes)) {
+      setError(fileTooLargeMessage(uploadLimits.maxFileLabel));
       return;
     }
     setLoading(true);
@@ -129,6 +135,7 @@ function AddForm() {
               {loading ? "Generating questions..." : "Choose PDF or DOCX"}
             </span>
           </label>
+          <p className="text-sm text-muted">PDF or DOCX, up to {uploadLimits.maxFileLabel}</p>
         </div>
       ) : (
         <form onSubmit={onSubmit} className="space-y-4">

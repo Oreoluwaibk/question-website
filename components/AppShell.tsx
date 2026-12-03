@@ -106,7 +106,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
 function AppNav({ pathname, mobile = false }: { pathname: string; mobile?: boolean }) {
   return (
-    <div className={mobile ? "grid grid-cols-5" : "flex flex-col gap-1"}>
+    <div className={mobile ? "grid grid-cols-6" : "flex flex-col gap-1"}>
       {APP_NAV.map((item) => {
         const active =
           item.href === APP_HOME

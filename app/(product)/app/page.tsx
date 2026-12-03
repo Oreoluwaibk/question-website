@@ -7,6 +7,7 @@ import { Button, Card, Notice, PageHeader } from "@/components/product-ui";
 import { analyticsApi, authErrorMessage, subscriptionApi, uploadApi } from "@/lib/api";
 import { fileToBase64, percent } from "@/lib/format";
 import { isAllowedDocumentUpload, UNSUPPORTED_DOCUMENT_MESSAGE } from "@/lib/mime";
+import { fileExceedsUploadLimit, fileTooLargeMessage, useUploadLimits } from "@/lib/uploadLimit";
 import type { AnalyticsSummary, SubscriptionStatus } from "@/lib/types";
 
 export default function HomePage() {
@@ -16,6 +17,7 @@ export default function HomePage() {
   const [uploading, setUploading] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const uploadLimits = useUploadLimits();
 
   const load = useCallback(async () => {
     const [stats, plan] = await Promise.all([
@@ -43,6 +45,10 @@ export default function HomePage() {
     }
     if (!isAllowedDocumentUpload(file.name, file.type)) {
       setError(UNSUPPORTED_DOCUMENT_MESSAGE);
+      return;
+    }
+    if (fileExceedsUploadLimit(file.size, uploadLimits.maxFileBytes)) {
+      setError(fileTooLargeMessage(uploadLimits.maxFileLabel));
       return;
     }
     setUploading(true);
@@ -90,6 +96,7 @@ export default function HomePage() {
               {uploading ? "Generating your questions..." : "Upload document"}
             </span>
           </label>
+          <p className="mt-3 text-sm text-muted">PDF or DOCX, up to {uploadLimits.maxFileLabel}</p>
           {error ? (
             <div className="mt-3">
               <Notice>{error}</Notice>

@@ -133,16 +133,23 @@ export function NavigationProgress() {
   if (phase === "idle") return null;
 
   return (
-    <div
-      className="pointer-events-none fixed inset-x-0 top-[env(safe-area-inset-top)] z-[80] h-1 overflow-hidden"
-      role="progressbar"
-      aria-label="Loading page"
-    >
+    <>
       <div
-        className={`h-full origin-left bg-mint ${
-          phase === "done" ? "w-full scale-x-100" : "nav-progress"
-        }`}
-      />
-    </div>
+        className="pointer-events-none fixed inset-x-0 top-[env(safe-area-inset-top)] z-[80] h-1 overflow-hidden"
+        role="progressbar"
+        aria-label="Loading page"
+      >
+        <div
+          className={`h-full origin-left bg-mint ${
+            phase === "done" ? "w-full scale-x-100" : "nav-progress"
+          }`}
+        />
+      </div>
+      {phase === "loading" ? (
+        <div className="pointer-events-none fixed left-1/2 top-[calc(env(safe-area-inset-top)+0.75rem)] z-[80] -translate-x-1/2 rounded-full border border-line bg-card px-3 py-1.5 text-xs font-semibold text-muted shadow-sm">
+          Loading...
+        </div>
+      ) : null}
+    </>
   );
 }

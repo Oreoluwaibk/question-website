@@ -108,6 +108,9 @@ export default function MaterialPage() {
         <Link href={`/materials/add?title=${encodeURIComponent(title)}`}>
           <Button variant="ghost">Add more</Button>
         </Link>
+        <Link href={`/rooms?scope=title&key=${encodeURIComponent(title)}`}>
+          <Button variant="ghost">Discuss</Button>
+        </Link>
       </div>
       {error ? <Notice>{error}</Notice> : null}
       {questions.length === 0 ? (

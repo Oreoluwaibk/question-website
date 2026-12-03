@@ -7,7 +7,7 @@ export const SITE = {
   name: "Question Bank",
   tagline: "Turn your study materials into practice tests",
   url:
-    process.env.NEXT_PUBLIC_SITE_URL ?? "https://oiquestionbank.netlify.app",
+    process.env.NEXT_PUBLIC_SITE_URL ?? "https://oiquestionbank.com",
   adminUrl:
     process.env.NEXT_PUBLIC_ADMIN_URL ?? "https://oiquestionadmin.netlify.app",
   supportEmail: "oreoluwa.creatives@gmail.com",
@@ -33,6 +33,7 @@ export const APP_HOME = "/app";
 export const APP_NAV = [
   { href: APP_HOME, label: "Home" },
   { href: "/materials", label: "Materials" },
+  { href: "/rooms", label: "Rooms" },
   { href: "/history", label: "History" },
   { href: "/analytics", label: "Analytics" },
   { href: "/profile", label: "Profile" },

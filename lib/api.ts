@@ -23,6 +23,14 @@ import {
   resolveUploadMimeType,
   UNSUPPORTED_DOCUMENT_MESSAGE,
 } from "@/lib/mime";
+import type {
+  ChatMessage,
+  ChatRoom,
+  ChatRoomSummary,
+  MultiTestView,
+  RoomScope,
+  SharedQuestion,
+} from "@/lib/chat";
 
 export const API_URL =
   process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3000/api";
@@ -310,6 +318,12 @@ export const questionsApi = {
 };
 
 export const uploadApi = {
+  limits: () =>
+    apiFetch<{
+      maxFileBytes: number;
+      maxFileLabel: string;
+    }>("/upload", {}, false),
+
   uploadDocument: async (
     file: { name: string; mimeType: string; data: string },
     options?: {
@@ -399,6 +413,64 @@ export const subscriptionApi = {
     apiFetch<SubscriptionStatus & { message: string }>("/subscription/cancel", {
       method: "POST",
       body: JSON.stringify({}),
+    }),
+};
+
+export const chatApi = {
+  rooms: () => apiFetch<{ rooms: ChatRoomSummary[] }>("/chat/rooms"),
+  open: (scope: RoomScope, scopeKey: string) =>
+    apiFetch<ChatRoom>("/chat/rooms", {
+      method: "POST",
+      body: JSON.stringify({ scope, scopeKey }),
+    }),
+  room: (roomId: string) => apiFetch<ChatRoom>(`/chat/rooms/${roomId}`),
+  messages: (roomId: string) =>
+    apiFetch<{ messages: ChatMessage[] }>(`/chat/rooms/${roomId}/messages`),
+  send: (roomId: string, body: string) =>
+    apiFetch<ChatMessage>(`/chat/rooms/${roomId}/messages`, {
+      method: "POST",
+      body: JSON.stringify({ body }),
+    }),
+  share: (roomId: string) =>
+    apiFetch<{ shareQuestions: boolean }>(`/chat/rooms/${roomId}/share`),
+  setShare: (roomId: string, shareQuestions: boolean) =>
+    apiFetch<{ shareQuestions: boolean }>(`/chat/rooms/${roomId}/share`, {
+      method: "PUT",
+      body: JSON.stringify({ shareQuestions }),
+    }),
+  sharedQuestions: (roomId: string) =>
+    apiFetch<{ questions: SharedQuestion[] }>(`/chat/rooms/${roomId}/shared-questions`),
+  multiTest: (roomId: string) =>
+    apiFetch<{ test: MultiTestView | null }>(`/chat/rooms/${roomId}/multi-test`),
+  createTest: (roomId: string, durationMinutes: number, questionCount: number) =>
+    apiFetch<{ test: MultiTestView | null }>(`/chat/rooms/${roomId}/multi-test`, {
+      method: "POST",
+      body: JSON.stringify({ durationMinutes, questionCount }),
+    }),
+  joinTest: (roomId: string) =>
+    apiFetch<{ test: MultiTestView | null }>(`/chat/rooms/${roomId}/multi-test/join`, {
+      method: "POST",
+      body: JSON.stringify({}),
+    }),
+  startTest: (roomId: string) =>
+    apiFetch<{ test: MultiTestView | null }>(`/chat/rooms/${roomId}/multi-test/start`, {
+      method: "POST",
+      body: JSON.stringify({}),
+    }),
+  leaveTest: (roomId: string) =>
+    apiFetch<{ test: MultiTestView | null }>(`/chat/rooms/${roomId}/multi-test/leave`, {
+      method: "POST",
+      body: JSON.stringify({}),
+    }),
+  finishTest: (roomId: string) =>
+    apiFetch<{ test: MultiTestView | null }>(`/chat/rooms/${roomId}/multi-test/finish`, {
+      method: "POST",
+      body: JSON.stringify({}),
+    }),
+  answer: (roomId: string, questionId: string, answer: unknown) =>
+    apiFetch<{ test: MultiTestView | null }>(`/chat/rooms/${roomId}/multi-test/answers`, {
+      method: "PUT",
+      body: JSON.stringify({ questionId, answer }),
     }),
 };
 
